@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>For Someone Special</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Handlee&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      overflow:hidden;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: linear-gradient(180deg, #fff5f7 0%, #fff8ef 100%);
+      position:relative;
+    }
+
+    /* dreamy glow */
+    body::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+      radial-gradient(circle at top left, rgba(255,192,203,0.25), transparent 30%),
+      radial-gradient(circle at bottom right, rgba(255,228,181,0.35), transparent 30%);
+      pointer-events:none;
+    }
+
+    /* floating flowers background */
+    .bg-flower{
+      position:absolute;
+      font-size:40px;
+      opacity:0.35;
+      animation:floatFlower linear infinite;
+      z-index:0;
+    }
+
+    @keyframes floatFlower{
+      from{ transform:translateY(110vh) rotate(0deg); }
+      to{ transform:translateY(-120vh) rotate(360deg); }
+    }
+
+    /* border */
+    .border-left, .border-right{
+      position:absolute;
+      top:0;
+      height:100%;
+      width:2px;
+      border-left:3px dashed #d9b6bc;
+      opacity:0.7;
+      z-index:10;
+    }
+
+    .border-left{ left:18px; }
+    .border-right{ right:18px; }
+
+    .container{
+      position:relative;
+      text-align:center;
+      z-index:20;
+    }
+
+    /* envelope */
+    .envelope-wrapper{
+      position:relative;
+      width:340px;
+      height:220px;
+      cursor:pointer;
+      transition:0.4s;
+    }
+
+    .envelope-wrapper:hover{
+      transform:translateY(-6px);
+    }
+
+    .envelope{
+      position:absolute;
+      width:100%;
+      height:100%;
+      background:#f1dfbe;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12), 0 0 20px rgba(255,215,215,0.4);
+    }
+
+    .top-fold{
+      position:absolute;
+      top:0;
+      width:100%;
+      height:110px;
+      background:#e5cda5;
+      clip-path:polygon(0 0, 50% 100%, 100% 0);
+      z-index:3;
+      transition:1s;
+      transform-origin:top;
+    }
+
+    .seal{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:74px;
+      height:74px;
+      background:#b92e45;
+      border-radius:50%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:#ffd5db;
+      font-size:30px;
+      z-index:5;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15), 0 0 18px rgba(255,150,170,0.5);
+      transition:0.3s;
+    }
+
+    .seal:hover{
+      transform:translate(-50%,-50%) scale(1.1);
+    }
+
+    .envelope-text{
+      position:absolute;
+      bottom:25px;
+      width:100%;
+      text-align:center;
+      font-family:'Handlee', cursive;
+      font-size:28px;
+      color:#96765c;
+      letter-spacing:1px;
+    }
+
+    .tap-text{
+      margin-top:24px;
+      font-family:'Gaegu', cursive;
+      font-size:30px;
+      color:#a57c83;
+      animation:bounce 2s infinite;
+    }
+
+    @keyframes bounce{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-7px); }
+    }
+
+    /* flower explosion */
+    .flowers{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:50;
+      display:none;
+    }
+
+    .flower{
+      position:absolute;
+      font-size:40px;
+      animation:fall linear forwards;
+    }
+
+    @keyframes fall{
+      from{ transform:translateY(-100px) rotate(0deg); opacity:0; }
+      to{ transform:translateY(110vh) rotate(360deg); opacity:1; }
+    }
+
+    /* letter container */
+    .letter-container{
+      position:fixed;
+      inset:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:rgba(255,248,245,0.94);
+      opacity:0;
+      pointer-events:none;
+      transition:1s;
+      z-index:100;
+      padding:20px;
+      overflow-y:auto;
+    }
+
+    .letter-container.show{
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    /* FIXED: Letter Layout for 4 Polaroids */
+    .letter{
+      width:1150px; /* Sedikit dilebarkan agar teks dan foto tidak berdesakan */
+      max-width:100%;
+      background:#fffaf6;
+      border-radius:30px;
+      padding:40px 50px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+      animation:popup 1s ease;
+      
+      display:flex;
+      gap:60px; /* Jarak antara teks dan galeri */
+      align-items:center;
+      margin:auto;
+    }
+
+    .letter-content {
+      flex: 1.2;
+    }
+
+    /* FIXED: Polaroid Gallery Grid */
+    .polaroid-gallery {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px; /* Jarak antar polaroid */
+      align-items: start;
+      position: relative;
+    }
+
+    @keyframes popup{
+      from{ transform:scale(0.7); opacity:0; }
+      to{ transform:scale(1); opacity:1; }
+    }
+
+    /* Typography */
+    .sub-p {
+      font-family: 'Handlee', cursive;
+      font-size: 18px;
+      color: #a57c83;
+      margin-bottom: -5px;
+      text-align: left;
+    }
+
+    .sub-p-2 {
+      font-family: 'Handlee', cursive;
+      font-size: 18px;
+      color: #a57c83;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .letter h1{
+      text-align:left;
+      font-family:'Gaegu', cursive;
+      font-size:42px;
+      color:#d17887;
+      margin-bottom:15px;
+    }
+
+    .letter p{
+      font-family:'Handlee', cursive;
+      font-size:18px;
+      line-height:1.6;
+      color:#705f52;
+      margin-bottom:10px;
+    }
+
+    .signature{
+      margin-top:25px;
+      text-align:right;
+      font-family:'Gaegu', cursive;
+      font-size:30px;
+      color:#cf7886;
+      line-height: 1.2;
+    }
+
+    /* FIXED: Polaroid Styles */
+    .polaroid {
+      background: #fff;
+      padding: 12px 12px 55px 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      position: relative;
+      border-radius: 4px;
+      transition: transform 0.3s ease;
+      width: 100%;
+    }
+
+    .polaroid:hover {
+      transform: scale(1.05) !important;
+      z-index: 10;
+    }
+
+    /* FIXED: Image Placeholder untuk memastikan foto terpotong rapi */
+    .photo-placeholder {
+      width: 100%;
+      aspect-ratio: 1/1; /* Memaksa kotak foto jadi persegi murni */
+      background: #e8e0d9;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #bfaea2;
+      font-family: 'Handlee', cursive;
+    }
+
+    /* Menjaga rasio gambar agar tidak gepeng */
+    .photo-placeholder img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Fitur ajaib agar foto pas dengan bingkai */
+    }
+
+    .polaroid-title {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: 'Gaegu', cursive;
+      font-size: 22px;
+      color: #c96b7b;
+      font-weight: bold;
+    }
+
+    /* Washi Tape Effect */
+    .tape {
+      position: absolute;
+      width: 65px;
+      height: 22px;
+      top: -10px;
+      left: 50%;
+      z-index: 5;
+      opacity: 0.8;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .tape-1 { background: repeating-linear-gradient(45deg, #ffb6c1, #ffb6c1 5px, #ffc0cb 5px, #ffc0cb 10px); transform: translateX(-50%) rotate(-4deg); }
+    .tape-2 { background: #ffe4e1; border: 1px dashed #ffb6c1; transform: translateX(-50%) rotate(3deg); }
+    .tape-3 { background: repeating-linear-gradient(-45deg, #e6e6fa, #e6e6fa 5px, #d8bfd8 5px, #d8bfd8 10px); transform: translateX(-50%) rotate(-2deg); }
+    .tape-4 { background: #fdf5e6; border: 1px dotted #e5cda5; transform: translateX(-50%) rotate(5deg); }
+
+    /* FIXED: Polaroid Rotation */
+    .p1 { transform: rotate(-3deg) translateY(0); }
+    .p2 { transform: rotate(4deg) translateY(15px); } /* Menggeser kolom 2 sedikit ke bawah */
+    .p3 { transform: rotate(2deg) translateY(0); }
+    .p4 { transform: rotate(-4deg) translateY(15px); }
+
+    /* Cute Stickers */
+    .sticker {
+      position: absolute;
+      font-size: 30px;
+      z-index: 5;
+      animation: floatSticker 3s ease-in-out infinite alternate;
+    }
+    .s1 { top: -25px; left: -25px; }
+    .s2 { top: 40%; right: -30px; font-size: 40px; }
+    .s3 { bottom: -20px; left: 45%; }
+    .s4 { bottom: 20px; left: -20px; }
+
+    @keyframes floatSticker {
+      from { transform: translateY(0px) rotate(0deg); }
+      to { transform: translateY(-8px) rotate(10deg); }
+    }
+
+    /* mobile responsive */
+    @media(max-width:1000px){
+      .letter-container { align-items: flex-start; }
+      .letter { flex-direction: column; padding: 30px 20px; margin-top: 20px; margin-bottom: 20px; gap: 40px; }
+      .polaroid-gallery { width: 100%; margin-top: 10px; grid-template-columns: repeat(2, 1fr); gap: 20px;}
+      .p2, .p4 { transform: rotate(2deg) translateY(0); } /* Reset posisi vertikal di HP */
+    }
+
+    @media(max-width:600px){
+      .envelope-wrapper{ width:280px; height:190px; }
+      .envelope-text{ font-size:22px; bottom:20px; }
+      .tap-text{ font-size:24px; }
+      .letter h1{ font-size:32px; text-align: center; }
+      .letter p{ font-size:16px; text-align: center; }
+      .sub-p, .sub-p-2 { font-size: 15px; text-align: center; }
+      .signature{ font-size:26px; text-align: center; }
+      .polaroid { padding: 8px 8px 40px 8px; }
+      .polaroid-title { font-size: 18px; bottom: 8px; }
+      .tape { width: 45px; height: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <script>
+    for(let i=0;i<30;i++){
+      const flower = document.createElement("div");
+      flower.className = "bg-flower";
+      const flowers = ["🌸","🌼","🌷","🌺","💐","🌻"];
+      flower.innerHTML = flowers[Math.floor(Math.random()*flowers.length)];
+      flower.style.left = Math.random()*100 + "vw";
+      flower.style.animationDuration = (Math.random()*15 + 10) + "s";
+      flower.style.fontSize = (Math.random()*40 + 20) + "px";
+      flower.style.opacity = (Math.random()*0.4 + 0.15);
+      document.body.appendChild(flower);
+    }
+  </script>
+
+  <div class="border-left"></div>
+  <div class="border-right"></div>
+
+  <div class="container">
+    <div class="envelope-wrapper" onclick="openLetter()">
+      <div class="envelope">
+        <div class="top-fold" id="topFold"></div>
+        <div class="seal">♡</div>
+        <div class="envelope-text">
+          For Someone Special
+        </div>
+      </div>
+    </div>
+    <div class="tap-text">
+      tap the seal to open ♡
+    </div>
+  </div>
+
+  <div class="flowers" id="flowers"></div>
+
+  <div class="letter-container" id="letterContainer">
+    <div class="letter">
+      
+      <div class="letter-content">
+        <p class="sub-p">for the days you feel a little too tired</p>
+        <p class="sub-p-2">a small reminder that you are loved more than you know</p>
+        
+        <h1>to my favorite person ♡,</h1>
+        
+        <p>i know things have been heavy lately, and i really wish i could hold all your worries for you.</p>
+        <p>seeing you tired like this honestly makes me worry a lot, because i care about you that much. you’ve been trying so hard every day, and i hope you know how proud i am of you.</p>
+        <p>please don’t forget that you don’t always have to be strong all the time.</p>
+        <p>rest properly for me, okay? eat well, get some sleep, and let yourself breathe for a while.</p>
+        <p>i just wanna see my favorite person feeling okay again. smiling, laughing, being clingy with me, and being the cute you that i love so much.</p>
+        <p>and even on days when you feel distant or quiet, i’ll still stay right here, loving you just the same.</p>
+        <p>oh and by the way, i put my favorite photo of you here too, because looking at you somehow always makes everything feel softer.</p>
+        
+        <div class="signature">
+          with all my love,<br>
+          your clingy boyfiee ♡
+        </div>
+      </div>
+
+      <div class="polaroid-gallery">
+        
+        <div class="sticker s1">🌸</div>
+        <div class="sticker s2">🐻</div>
+        <div class="sticker s3">🎀</div>
+        <div class="sticker s4">✨</div>
+
+        <div class="polaroid p1">
+          <div class="tape tape-1"></div>
+          <div class="photo-placeholder">
+            <img src="1.jpeg" alt="favorite girl">
+          </div>
+          <div class="polaroid-title">favorite girl</div>
+        </div>
+
+        <div class="polaroid p2">
+          <div class="tape tape-2"></div>
+          <div class="photo-placeholder">
+            <img src="2.jpeg" alt="flowers & you">
+          </div>
+          <div class="polaroid-title">flowers & you</div>
+        </div>
+
+        <div class="polaroid p3">
+          <div class="tape tape-3"></div>
+          <div class="photo-placeholder">
+            <img src="6.jpeg" alt="certified cutie">
+          </div>
+          <div class="polaroid-title">certified cutie</div>
+        </div>
+
+        <div class="polaroid p4">
+          <div class="tape tape-4"></div>
+          <div class="photo-placeholder">
+            <img src="5.jpeg" alt="my weakness">
+          </div>
+          <div class="polaroid-title">my weakness</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function openLetter(){
+      const fold = document.getElementById("topFold");
+      const flowers = document.getElementById("flowers");
+      const letter = document.getElementById("letterContainer");
+
+      fold.style.transform = "rotateX(180deg)";
+      flowers.style.display = "block";
+
+      const flowerList = ["🌸","🌼","🌷","🌺","💐","🌻"];
+
+      for(let i=0;i<55;i++){
+        const flower = document.createElement("div");
+        flower.classList.add("flower");
+        flower.innerHTML = flowerList[Math.floor(Math.random()*flowerList.length)];
+        flower.style.left = Math.random()*100 + "vw";
+        flower.style.animationDuration = (Math.random()*3 + 3) + "s";
+        flower.style.fontSize = (Math.random()*35 + 25) + "px";
+        flowers.appendChild(flower);
+
+        setTimeout(()=>{
+          flower.remove();
+        },6000);
+      }
+
+      setTimeout(()=>{
+        letter.classList.add("show");
+      },2500);
+    }
+  </script>
+
+</body>
+</html>
